@@ -12,9 +12,18 @@
  * sin depender de ejecutar JS. El JS sigue re-aplicando en runtime (idempotente),
  * lo que permite el cambio de idioma dentro de la misma página.
  *
+ * Además (SEO), en index.html Y en cada idioma:
+ *  - escribe la flota como HTML estático entre <!-- FLEET-STATIC:START/END --> a partir de FLEET,
+ *    para que buscadores y redes vean los modelos sin ejecutar JS
+ *  - genera el JSON-LD LocalBusiness (con catálogo de motos y precios sacados de FLEET y RATE_*)
+ *    y el FAQPage desde las traducciones
+ *  - actualiza <lastmod> en sitemap.xml para las páginas con cambios sin commitear (git)
+ * index.html se reescribe en su sitio solo en esos bloques generados.
+ *
  * Uso:  node build-i18n.mjs   (re-ejecutar tras editar index.html)
  */
 import fs from 'fs';
+import { execSync } from 'child_process';
 
 const BASE = 'https://bitride.rent';
 const LANGS = ['en', 'fr', 'de', 'it', 'he', 'ar', 'ru'];
@@ -26,29 +35,29 @@ const META = {
   en: {
     locale: 'en_US',
     desc: 'Rent a motorcycle or automatic scooter in Havana and ride all of Cuba. Unlimited mileage, helmet included and citywide delivery. Pay with Bitcoin or cash. From 30 USD/day.',
-    bizDesc: 'Motorcycle (Hurricane 250cc) and automatic scooter (Tank 200) rental in Havana, Cuba. Unlimited mileage and helmet included, delivery across Havana. Pay with Bitcoin (Lightning), cash or crypto.',
+    bizDesc: 'Motorcycle (Hurricane 250cc, Bera SBR 150, Lexzuki 150, Diana GN125) and automatic scooter (Tank 200) rental in Havana, Cuba. Unlimited mileage and helmet included, delivery across Havana. Pay with Bitcoin (Lightning), cash or crypto.',
   },
   fr: {
     locale: 'fr_FR',
     desc: 'Louez une moto ou un scooter automatique à La Havane et parcourez Cuba. Kilométrage illimité, casque inclus et livraison en ville. Payez en Bitcoin ou espèces. Dès 30 USD/jour.',
-    bizDesc: 'Location de motos (Hurricane 250cc) et de scooters automatiques (Tank 200) à La Havane, Cuba. Kilométrage illimité et casque inclus, livraison dans toute La Havane. Payez en Bitcoin (Lightning), espèces ou crypto.',
+    bizDesc: 'Location de motos (Hurricane 250cc, Bera SBR 150, Lexzuki 150, Diana GN125) et de scooters automatiques (Tank 200) à La Havane, Cuba. Kilométrage illimité et casque inclus, livraison dans toute La Havane. Payez en Bitcoin (Lightning), espèces ou crypto.',
   },
   de: {
     locale: 'de_DE',
     desc: 'Miete ein Motorrad oder einen Automatik-Roller in Havanna und erkunde Kuba. Unbegrenzte Kilometer, Helm inklusive, Lieferung stadtweit. Zahlung per Bitcoin oder bar. Ab 30 USD/Tag.',
-    bizDesc: 'Verleih von Motorrädern (Hurricane 250cc) und Automatik-Rollern (Tank 200) in Havanna, Kuba. Unbegrenzte Kilometer und Helm inklusive, Lieferung in ganz Havanna. Zahlung per Bitcoin (Lightning), bar oder Krypto.',
+    bizDesc: 'Verleih von Motorrädern (Hurricane 250cc, Bera SBR 150, Lexzuki 150, Diana GN125) und Automatik-Rollern (Tank 200) in Havanna, Kuba. Unbegrenzte Kilometer und Helm inklusive, Lieferung in ganz Havanna. Zahlung per Bitcoin (Lightning), bar oder Krypto.',
   },
   it: {
     locale: 'it_IT',
     desc: "Noleggia una moto o uno scooter automatico a L'Avana e gira tutta Cuba. Chilometri illimitati, casco incluso e consegna in città. Paga in Bitcoin o contanti. Da 30 USD/giorno.",
-    bizDesc: "Noleggio di moto (Hurricane 250cc) e scooter automatici (Tank 200) a L'Avana, Cuba. Chilometraggio illimitato e casco incluso, consegna in tutta L'Avana. Paga in Bitcoin (Lightning), contanti o cripto.",
+    bizDesc: "Noleggio di moto (Hurricane 250cc, Bera SBR 150, Lexzuki 150, Diana GN125) e scooter automatici (Tank 200) a L'Avana, Cuba. Chilometraggio illimitato e casco incluso, consegna in tutta L'Avana. Paga in Bitcoin (Lightning), contanti o cripto.",
   },
   he: {
     locale: 'he_IL',
     desc: 'השכרת אופנועים וקטנועים אוטומטיים בקובה: מסירה בהוואנה וקילומטראז׳ ללא הגבלה לטייל בכל האי. קסדה כלולה, תשלום בביטקוין או במזומן. החל מ־30 USD ליום.',
-    keywords: 'השכרת אופנועים בקובה, השכרת אופנוע בהוואנה, השכרת קטנועים בקובה, השכרת קטנוע בהוואנה, קטנוע אוטומטי בקובה, השכרת טוסטוס בקובה, טיול אופנועים בקובה, טיול לקובה על אופנוע, אופנוע בהאוואנה, Hurricane 250cc, Tank 200, ביטקוין',
-    offerName: 'השכרת אופנועים וקטנועים אוטומטיים ליום (Hurricane 250cc, Tank 200)',
-    bizDesc: 'השכרת אופנועים (Hurricane 250cc) וקטנועים אוטומטיים (Tank 200) בהוואנה, קובה. קילומטראז׳ ללא הגבלה וקסדה כלולה, מסירה בכל הוואנה. תשלום בביטקוין (Lightning), במזומן או בקריפטו.',
+    keywords: 'השכרת אופנועים בקובה, השכרת אופנוע בהוואנה, השכרת קטנועים בקובה, השכרת קטנוע בהוואנה, קטנוע אוטומטי בקובה, השכרת טוסטוס בקובה, טיול אופנועים בקובה, טיול לקובה על אופנוע, אופנוע בהאוואנה, Hurricane 250cc, Tank 200, Bera SBR 150, Lexzuki 150, Diana GN125, ביטקוין',
+    offerName: 'השכרת אופנועים וקטנועים אוטומטיים ליום (Hurricane 250cc, Tank 200, Bera SBR 150, Lexzuki 150, Diana GN125)',
+    bizDesc: 'השכרת אופנועים (Hurricane 250cc, Bera SBR 150, Lexzuki 150, Diana GN125) וקטנועים אוטומטיים (Tank 200) בהוואנה, קובה. קילומטראז׳ ללא הגבלה וקסדה כלולה, מסירה בכל הוואנה. תשלום בביטקוין (Lightning), במזומן או בקריפטו.',
   },
   // Árabe estándar (MSA) para todos los países árabes. keywords cubre los sinónimos
   // regionales: دراجة نارية (MSA), موتوسيكل (Egipto), موتور (Levante), دباب (Golfo),
@@ -56,24 +65,36 @@ const META = {
   ar: {
     locale: 'ar_AR',
     desc: 'تأجير دراجات نارية وسكوتر أوتوماتيك في كوبا: توصيل في هافانا وكيلومترات غير محدودة لتجوب الجزيرة كلها. خوذة مشمولة، والدفع بالبيتكوين أو نقدًا. ابتداءً من 30 USD لليوم.',
-    keywords: 'تأجير دراجات نارية في كوبا, استئجار دراجة نارية في هافانا, إيجار دراجة نارية في كوبا, تأجير موتوسيكل في كوبا, إيجار موتوسيكل في هافانا, تأجير موتور في كوبا, تأجير دباب في كوبا, تأجير سكوتر في كوبا, استئجار سكوتر في هافانا, سكوتر أوتوماتيك كوبا, دراجة نارية أوتوماتيك هافانا, كراء دراجة نارية في كوبا, كراء موطور في كوبا, جولة بالدراجة النارية في كوبا, السياحة في كوبا, Hurricane 250cc, Tank 200, بيتكوين',
-    offerName: 'تأجير يومي لدراجات نارية وسكوتر أوتوماتيك (Hurricane 250cc، Tank 200)',
-    bizDesc: 'تأجير دراجات نارية (Hurricane 250cc) وسكوتر أوتوماتيك (Tank 200) في هافانا، كوبا. كيلومترات غير محدودة وخوذة مشمولة، وتوصيل في كل أنحاء هافانا. الدفع بالبيتكوين (Lightning) أو نقدًا أو بالعملات المشفرة.',
+    keywords: 'تأجير دراجات نارية في كوبا, استئجار دراجة نارية في هافانا, إيجار دراجة نارية في كوبا, تأجير موتوسيكل في كوبا, إيجار موتوسيكل في هافانا, تأجير موتور في كوبا, تأجير دباب في كوبا, تأجير سكوتر في كوبا, استئجار سكوتر في هافانا, سكوتر أوتوماتيك كوبا, دراجة نارية أوتوماتيك هافانا, كراء دراجة نارية في كوبا, كراء موطور في كوبا, جولة بالدراجة النارية في كوبا, السياحة في كوبا, Hurricane 250cc, Tank 200, Bera SBR 150, Lexzuki 150, Diana GN125, بيتكوين',
+    offerName: 'تأجير يومي لدراجات نارية وسكوتر أوتوماتيك (Hurricane 250cc، Tank 200، Bera SBR 150، Lexzuki 150، Diana GN125)',
+    bizDesc: 'تأجير دراجات نارية (Hurricane 250cc, Bera SBR 150, Lexzuki 150, Diana GN125) وسكوتر أوتوماتيك (Tank 200) في هافانا، كوبا. كيلومترات غير محدودة وخوذة مشمولة، وتوصيل في كل أنحاء هافانا. الدفع بالبيتكوين (Lightning) أو نقدًا أو بالعملات المشفرة.',
   },
   // Ruso: Google y Yandex (este último sí usa la meta keywords). Cubre аренда/прокат/напрокат,
   // мотоцикл/байк/скутер/мопед, el sufijo «на Кубе» y la búsqueda de скутер с автоматом.
   ru: {
     locale: 'ru_RU',
     desc: 'Аренда мотоцикла или скутера-автомата на Кубе: доставка по Гаване и безлимитный пробег по всему острову. Шлем включён, оплата биткоином или наличными. От 30 USD в день.',
-    keywords: 'аренда мотоцикла на Кубе, прокат мотоциклов Куба, аренда мотоцикла в Гаване, мотоцикл напрокат Гавана, аренда скутера на Кубе, прокат скутера в Гаване, аренда мопеда на Кубе, прокат мопеда Гавана, скутер с автоматом Куба, аренда байка на Кубе, мототур по Кубе, путешествие по Кубе на мотоцикле, Гавана Варадеро на мотоцикле, Hurricane 250cc, Tank 200, оплата биткоином',
-    offerName: 'Аренда мотоциклов и скутеров-автоматов посуточно (Hurricane 250cc, Tank 200)',
-    bizDesc: 'Аренда мотоциклов (Hurricane 250cc) и скутеров-автоматов (Tank 200) в Гаване, Куба. Безлимитный пробег и шлем включены, доставка по всей Гаване. Оплата биткоином (Lightning), наличными или криптовалютой.',
+    keywords: 'аренда мотоцикла на Кубе, прокат мотоциклов Куба, аренда мотоцикла в Гаване, мотоцикл напрокат Гавана, аренда скутера на Кубе, прокат скутера в Гаване, аренда мопеда на Кубе, прокат мопеда Гавана, скутер с автоматом Куба, аренда байка на Кубе, мототур по Кубе, путешествие по Кубе на мотоцикле, Гавана Варадеро на мотоцикле, Hurricane 250cc, Tank 200, Bera SBR 150, Lexzuki 150, Diana GN125, оплата биткоином',
+    offerName: 'Аренда мотоциклов и скутеров-автоматов посуточно (Hurricane 250cc, Tank 200, Bera SBR 150, Lexzuki 150, Diana GN125)',
+    bizDesc: 'Аренда мотоциклов (Hurricane 250cc, Bera SBR 150, Lexzuki 150, Diana GN125) и скутеров-автоматов (Tank 200) в Гаване, Куба. Безлимитный пробег и шлем включены, доставка по всей Гаване. Оплата биткоином (Lightning), наличными или криптовалютой.',
   },
 };
 
-const ES_BIZ_DESC = 'Alquiler de motos (Hurricane 250cc) y scooters automáticos (Tank 200) en La Habana, Cuba. Kilometraje ilimitado y casco incluido, entrega en toda La Habana. Paga en Bitcoin (Lightning), efectivo o cripto.';
+META.es = {
+  locale: 'es_ES',
+  offerName: 'Alquiler de motos y scooters automáticos por día (Hurricane 250cc, Tank 200, Bera SBR 150, Lexzuki 150, Diana GN125)',
+  bizDesc: 'Alquiler de motos (Hurricane 250cc, Bera SBR 150, Lexzuki 150, Diana GN125) y scooters automáticos (Tank 200) en La Habana, Cuba. Kilometraje ilimitado y casco incluido, entrega en toda La Habana. Paga en Bitcoin (Lightning), efectivo o cripto.',
+};
+for (const lang of ['en', 'fr', 'de', 'it']) {
+  META[lang].offerName ??= {
+    en: 'Daily motorcycle and automatic scooter rental (Hurricane 250cc, Tank 200, Bera SBR 150, Lexzuki 150, Diana GN125)',
+    fr: 'Location de motos et de scooters automatiques à la journée (Hurricane 250cc, Tank 200, Bera SBR 150, Lexzuki 150, Diana GN125)',
+    de: 'Tagesmiete für Motorräder und Automatik-Roller (Hurricane 250cc, Tank 200, Bera SBR 150, Lexzuki 150, Diana GN125)',
+    it: 'Noleggio giornaliero di moto e scooter automatici (Hurricane 250cc, Tank 200, Bera SBR 150, Lexzuki 150, Diana GN125)',
+  }[lang];
+}
 
-const html = fs.readFileSync('index.html', 'utf8');
+let html = fs.readFileSync('index.html', 'utf8');
 
 // Extraer el objeto TRANSLATIONS del HTML (fuente única de verdad).
 const m = html.match(/const TRANSLATIONS = (\{[\s\S]*?\n\});/);
@@ -166,10 +187,157 @@ function buildFaqBlock(T) {
   return `  <!-- FAQ structured data (rich results) -->\n  <script type="application/ld+json">\n${body}\n  </script>`;
 }
 
+// ── Flota (FLEET) y tarifas (RATE_*) desde el JS de index.html ─────────
+const fleetM = html.match(/const FLEET = (\[[\s\S]*?\n\]);/);
+if (!fleetM) { console.error('No se encontró FLEET en index.html'); process.exit(1); }
+const FLEET = new Function('return (' + fleetM[1] + ')')();
+const rate = name => {
+  const r = html.match(new RegExp(`const ${name}\\s*=\\s*(\\d+)`));
+  if (!r) { console.error(`No se encontró ${name} en index.html`); process.exit(1); }
+  return Number(r[1]);
+};
+const PRICE_MIN = rate('RATE_LONG'), PRICE_MAX = rate('RATE_STD');
+
+// Igual que t() en runtime: idioma pedido, si falta español, si falta la clave
+const tr = T => k => T[k] ?? TRANSLATIONS.es[k] ?? k;
+
+// HTML estático de la flota: mismo marcado que renderFleetFallback()/renderStaticFleetModel().
+// Todas las fichas van en el HTML (para buscadores); solo la primera se ve hasta que carga el JS.
+function renderFleetStatic(T) {
+  const t = tr(T);
+  const tabs = FLEET.map((m, i) =>
+    `<button class="fleet-tab${i === 0 ? ' active' : ''}" data-idx="${i}">${escText(m.name.toUpperCase())}<span class="fleet-tab-bar"></span></button>`).join('');
+  const panels = FLEET.map((m, i) => {
+    const specs = m.specs.map(([l, v]) =>
+      `<div class="fleet-spec-cell"><div class="fleet-spec-lbl">${escText(t(l))}</div><div class="fleet-spec-val">${escText(v[0] === '@' ? t(v.slice(1)) : v)}</div></div>`).join('');
+    const units = Math.max(1, m.units);
+    const dots = Array.from({ length: Math.min(units, 5) }, () => '<div class="fleet-unit-dot"></div>').join('');
+    const avail = units === 1 ? t('fleet.unit') : t('fleet.units').replace('{n}', units);
+    const bookUrl = 'https://wa.me/5355003336?text=' + encodeURIComponent(t('wa.bikehello').replace('{bike}', m.name));
+    return `<div class="fleet-showcase"${i === 0 ? '' : ' hidden'}>
+        <div class="fleet-img-panel">
+          <div class="fleet-img-glow"></div>
+          <div class="fleet-img-shadow"></div>
+          <img src="${m.img}" alt="${escAttr(m.name + ' · ' + t('fleet.' + m.id + '.type'))}" width="800" height="800"${i === 0 ? '' : ' loading="lazy"'}
+            style="width:92%;height:auto;padding:32px 0 48px;position:relative;z-index:2;">
+          <div class="fleet-ghost-num" style="white-space:nowrap;overflow:hidden;font-size:clamp(36px,7vw,96px);">${escText(m.ghost)}</div>
+        </div>
+        <div class="fleet-info-panel">
+          <h3 class="fleet-model-name">${escText(m.brand)}<br><span class="acc">${escText(m.model)}</span></h3>
+          <p class="fleet-model-desc">${escText(t('fleet.' + m.id + '.desc'))}</p>
+          <div class="fleet-specs">${specs}</div>
+          <div class="fleet-units">
+            <div class="fleet-units-dots">${dots}</div>
+            <div class="fleet-units-label">${escText(avail)}</div>
+          </div>
+          <a href="${escAttr(bookUrl)}" target="_blank" rel="noopener" class="btn-solid" style="align-self:flex-start;text-decoration:none;">${escText(t('fleet.cta'))}</a>
+        </div>
+      </div>`;
+  }).join('\n      ');
+  return `<!-- FLEET-STATIC:START -->
+    <div id="fleet-tabs-wrap" class="fleet-tabs rev" style="margin-top:52px;margin-bottom:2px;">${tabs}</div>
+    <div id="fleet-showcase-wrap" class="rev">
+      ${panels}
+    </div>
+    <!-- FLEET-STATIC:END -->`;
+}
+const FLEET_RE = /<!-- FLEET-STATIC:START -->[\s\S]*?<!-- FLEET-STATIC:END -->/;
+
+// JSON-LD LocalBusiness por idioma, con catálogo de motos y rango de precio por día.
+const SAME_AS = [
+  'https://instagram.com/bitridego',
+  'https://www.tiktok.com/@bitridego',
+  'https://youtube.com/@bitridego',
+  'https://x.com/bitridego',
+  'https://t.me/bitridego',
+  'https://www.facebook.com/profile.php?id=61591679190865',
+  'https://whatsapp.com/channel/0029Vb9C0GVFsn0oVP6AjH3n',
+];
+function buildBusinessBlock(lang, T) {
+  const t = tr(T), meta = META[lang];
+  const url = lang === 'es' ? `${BASE}/` : `${BASE}/${lang}/`;
+  const biz = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    '@id': `${BASE}/#business`,
+    name: 'Bitride',
+    description: meta.bizDesc,
+    url,
+    image: `${BASE}/assets/lugares/habana-capitolio.jpg`,
+    logo: `${BASE}/assets/logo/bitride-logo-transparent.png`,
+    telephone: '+5355003336',
+    priceRange: `${PRICE_MIN}–${PRICE_MAX} USD/día`.replace('día', lang === 'es' ? 'día' : 'day'),
+    currenciesAccepted: 'USD, BTC',
+    paymentAccepted: 'Bitcoin (Lightning), Efectivo, Cripto',
+    // Entrega en La Habana; con la moto se recorre toda Cuba
+    areaServed: [{ '@type': 'City', name: 'La Habana' }, { '@type': 'Country', name: 'Cuba' }],
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Reparto Aldabo',
+      addressLocality: 'Boyeros',
+      addressRegion: 'La Habana',
+      addressCountry: 'CU',
+    },
+    makesOffer: {
+      '@type': 'AggregateOffer',
+      name: meta.offerName,
+      priceCurrency: 'USD',
+      lowPrice: String(PRICE_MIN),
+      highPrice: String(PRICE_MAX),
+      offerCount: String(FLEET.length),
+    },
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: t('fleet.eyebrow'),
+      itemListElement: FLEET.map(m => ({
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: `${m.name} · ${t('fleet.' + m.id + '.type')}`,
+          description: t('fleet.' + m.id + '.desc'),
+          image: `${BASE}/${m.img}`,
+        },
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          priceCurrency: 'USD',
+          minPrice: PRICE_MIN,
+          maxPrice: PRICE_MAX,
+          unitCode: 'DAY',
+        },
+      })),
+    },
+    sameAs: SAME_AS,
+  };
+  const body = JSON.stringify(biz, null, 2).split('\n').map(l => '  ' + l).join('\n');
+  return `<!-- Structured data (SEO) — generado por build-i18n.mjs -->\n  <script type="application/ld+json">\n${body}\n  </script>`;
+}
+const BIZ_RE = /<!-- Structured data \(SEO\)[^>]*-->\n  <script type="application\/ld\+json">[\s\S]*?<\/script>/;
+const FAQ_RE = /  <!-- FAQ structured data \(rich results\) -->\n  <script type="application\/ld\+json">[\s\S]*?<\/script>/;
+
+// Bloques generados que comparten index.html (es) y los idiomas
+function applyGenerated(src, lang, T) {
+  for (const [re, name] of [[FLEET_RE, 'FLEET-STATIC'], [BIZ_RE, 'LocalBusiness'], [FAQ_RE, 'FAQPage']])
+    if (!re.test(src)) { console.error(`No se encontró el bloque ${name} en index.html`); process.exit(1); }
+  return src
+    .replace(FLEET_RE, () => renderFleetStatic(T))
+    .replace(BIZ_RE, () => buildBusinessBlock(lang, T))
+    .replace(FAQ_RE, () => buildFaqBlock(T));
+}
+
+// index.html (es): reescribir en su sitio solo los bloques generados
+{
+  const updated = applyGenerated(html, 'es', TRANSLATIONS.es);
+  if (updated !== html) { fs.writeFileSync('index.html', updated); console.log('actualizado index.html (bloques generados)'); }
+  html = updated;
+}
+
 for (const lang of LANGS) {
   const T = TRANSLATIONS[lang];
   const meta = META[lang];
-  let out = html;
+  let out = applyGenerated(html, lang, T);
+  // Selector de idiomas: marcar como activo el idioma de la página
+  out = out.replace('class="lang-option active" data-lang="es"', 'class="lang-option" data-lang="es"')
+           .replace(`class="lang-option" data-lang="${lang}"`, `class="lang-option active" data-lang="${lang}"`);
 
   out = out.replace('<html lang="es">', htmlOpen(lang));
   out = out.replace(/<title>[^<]*<\/title>/, `<title>${T.title}</title>`);
@@ -184,11 +352,6 @@ for (const lang of LANGS) {
   // canonical + og:url → URL del idioma
   out = out.replace('<link rel="canonical" href="https://bitride.rent/">', `<link rel="canonical" href="${BASE}/${lang}/">`);
   out = out.replace('<meta property="og:url" content="https://bitride.rent/">', `<meta property="og:url" content="${BASE}/${lang}/">`);
-
-  // JSON-LD: descripción del negocio + FAQPage traducidos
-  out = out.replace(ES_BIZ_DESC, meta.bizDesc);
-  if (meta.offerName) out = out.replace(/("makesOffer": \{\s*"@type": "AggregateOffer",\s*"name": )"[^"]*"/, `$1${JSON.stringify(meta.offerName)}`);
-  out = out.replace(/  <!-- FAQ structured data \(rich results\) -->\n  <script type="application\/ld\+json">[\s\S]*?<\/script>/, buildFaqBlock(T));
 
   // assets relativos → root-absolute (funcionan desde /xx/)
   out = out.replace(/'assets\//g, "'/assets/").replace(/"assets\//g, '"/assets/');
@@ -286,6 +449,30 @@ for (const lang of LANGS) {
   fs.mkdirSync(lang, { recursive: true });
   fs.writeFileSync(`${lang}/hosts.html`, out);
   console.log(`generado ${lang}/hosts.html  (lang=${lang}, title="${meta.title}")`);
+}
+
+// ── sitemap.xml: <lastmod> = hoy en las páginas con cambios sin commitear ─────
+// (git diff contra HEAD; así la fecha solo cambia cuando la página cambia de verdad)
+try {
+  const changed = new Set(execSync('git status --porcelain --untracked-files=all', { encoding: 'utf8' })
+    .split('\n').filter(Boolean).map(l => l.slice(3).replace(/^"|"$/g, '')));
+  const today = new Date().toISOString().slice(0, 10);
+  const fileFor = loc => {
+    const path = loc.replace(BASE + '/', '');
+    return path === '' ? 'index.html' : path.endsWith('/') ? path + 'index.html' : path;
+  };
+  const sm = fs.readFileSync('sitemap.xml', 'utf8');
+  let touched = 0;
+  const outSm = sm.replace(/<url>[\s\S]*?<\/url>/g, block => {
+    const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
+    if (!loc || !changed.has(fileFor(loc))) return block;
+    touched++;
+    return block.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${today}</lastmod>`);
+  });
+  if (outSm !== sm) fs.writeFileSync('sitemap.xml', outSm);
+  console.log(`sitemap.xml: lastmod=${today} en ${touched} URL(s) con cambios`);
+} catch (e) {
+  console.warn('sitemap.xml: no se actualizó lastmod (¿git no disponible?)', e.message);
 }
 
 console.log('Listo. Re-ejecuta este script tras editar index.html o hosts.html.');
