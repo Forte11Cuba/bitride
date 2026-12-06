@@ -278,6 +278,8 @@ function buildBusinessBlock(lang, T) {
       addressRegion: 'La Habana',
       addressCountry: 'CU',
     },
+    geo: { '@type': 'GeoCoordinates', latitude: 23.057168, longitude: -82.379132 },
+    hasMap: 'https://maps.google.com/?cid=17216262053336677852',
     makesOffer: {
       '@type': 'AggregateOffer',
       name: meta.offerName,
