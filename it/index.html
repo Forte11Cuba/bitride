@@ -72,6 +72,12 @@
       "addressRegion": "La Habana",
       "addressCountry": "CU"
     },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 23.057168,
+      "longitude": -82.379132
+    },
+    "hasMap": "https://maps.google.com/?cid=17216262053336677852",
     "makesOffer": {
       "@type": "AggregateOffer",
       "name": "Noleggio giornaliero di moto e scooter automatici (Hurricane 250cc, Tank 200, Bera SBR 150, Lexzuki 150, Diana GN125)",
@@ -1164,6 +1170,9 @@
       text-transform: uppercase; letter-spacing: 0.04em;
     }
     .review-origin { font-size: 11px; color: var(--muted); }
+    .reviews-carousel[hidden], .reviews-more[hidden] { display: none; }
+    #reviews .btcmap-band { margin-top: 0; }
+    #reviews .reviews-carousel { margin-top: 52px; }
     .review-platform {
       margin-left: auto; font-size: 10px; color: var(--muted2);
       letter-spacing: 0.06em; text-transform: uppercase;
@@ -1199,7 +1208,7 @@
       font-family: 'Barlow Condensed', 'Heebo', 'Cairo', 'Roboto Condensed', sans-serif;
       font-size: 28px; font-weight: 800;
       text-transform: uppercase; letter-spacing: 0.01em;
-      margin-bottom: 10px;
+      margin: 0 0 10px;
     }
     .btcmap-desc { font-size: 14px; color: var(--muted); line-height: 1.65; max-width: 480px; }
     .btcmap-link {
@@ -1215,17 +1224,18 @@
     }
     .btcmap-link:hover { background: rgba(247,147,26,0.08); border-color: var(--accent); }
     .btcmap-right {
-      width: 380px; height: 220px; flex-shrink: 0;
+      display: block; align-self: stretch;
+      width: 460px; min-height: 260px; flex-shrink: 0;
       border-left: 1px solid rgba(247,147,26,0.2);
       overflow: hidden; position: relative;
     }
     .btcmap-right iframe {
       width: 100%; height: 100%;
-      border: none; filter: invert(1) hue-rotate(180deg) saturate(0.6) brightness(0.85);
-      pointer-events: none;
+      border: none; filter: invert(1) hue-rotate(180deg) saturate(0.5) brightness(0.82);
+      pointer-events: none; position: absolute; inset: 0;
     }
     .btcmap-right::after {
-      content: var(--btcmap-overlay, 'Ver en BTCMap →');
+      content: var(--btcmap-overlay, 'Abrir en Google Maps →');
       position: absolute; inset: 0;
       display: flex; align-items: center; justify-content: center;
       font-family: 'Barlow Condensed', 'Heebo', 'Cairo', 'Roboto Condensed', sans-serif;
@@ -1235,7 +1245,7 @@
       cursor: pointer; opacity: 0;
       transition: opacity 0.2s, background 0.2s;
     }
-    .btcmap-right:hover::after { opacity: 1; background: rgba(8,8,6,0.55); pointer-events: all; }
+    .btcmap-right:hover::after, .btcmap-right:focus-visible::after { opacity: 1; background: rgba(8,8,6,0.55); pointer-events: all; }
 
     /* ── FLOAT WHATSAPP ──────────────────── */
     #wa-float {
@@ -1351,7 +1361,7 @@
       .plans-grid { grid-template-columns: 1fr 1fr; }
       .reviews-grid { grid-template-columns: 1fr; }
       .btcmap-band { flex-direction: column; }
-      .btcmap-right { width: 100%; height: 200px; border-left: none; border-top: 1px solid rgba(247,147,26,0.2); }
+      .btcmap-right { width: 100%; height: 240px; min-height: 0; border-left: none; border-top: 1px solid rgba(247,147,26,0.2); }
       footer { flex-direction: column; text-align: center; }
       .footer-nav { justify-content: center; }
       .footer-social { justify-content: center; }
@@ -1470,8 +1480,6 @@
     [dir="rtl"] .tour-badge { left: auto; right: 14px; }
     [dir="rtl"] .review-platform { margin-left: 0; margin-right: auto; }
     [dir="rtl"] .btcmap-right { border-left: none; border-right: 1px solid rgba(247,147,26,0.2); }
-    [dir="rtl"] .btcmap-right > div:first-child { border-right: none !important; border-left: 1px solid rgba(247,147,26,0.2); }
-    [dir="rtl"] .btcmap-right > div > div { left: auto !important; right: 8px; }
     [dir="rtl"] #wa-float { right: auto; left: 28px; }
     [dir="rtl"] .lang-dropdown { right: auto; left: 0; }
     [dir="rtl"] .lang-option, [dir="rtl"] .faq-q { text-align: right; }
@@ -1502,8 +1510,8 @@
     <li><a href="#como" data-i18n="nav.how">Come funziona</a></li>
     <li><a href="#bitcoin" data-i18n="nav.bitcoin">Pagamenti</a></li>
     <li><a href="#hosts" data-i18n="nav.host">Host</a></li>
+    <li><a href="#reviews" data-i18n="nav.reviews">Recensioni</a></li>
     <li><a href="#rrss" data-i18n="nav.social">Social</a></li>
-    <!-- <li><a href="#reviews" data-i18n="nav.reviews">Recensioni</a></li> reactivar con reseñas reales -->
   </ul>
   <div class="nav-right">
     <div class="lang-switcher" id="lang-switcher">
@@ -2147,47 +2155,6 @@
       </div>
     </div>
 
-    <!-- BTCMap + Google Maps band — OCULTO temporalmente: quitar style="display:none" para reactivar. -->
-    <div class="btcmap-band rev" style="display:none">
-      <div class="btcmap-left">
-        <div class="btcmap-eyebrow" data-i18n="btcmap.eyebrow">Dove trovarci</div>
-        <div class="btcmap-title" data-i18n="btcmap.title">Verificati su BTCMap e Google</div>
-        <p class="btcmap-desc" data-i18n="btcmap.desc">Siamo un'attività Bitcoin verificata su BTCMap, la directory globale delle attività che accettano BTC. Ci trovi anche su Google Maps per arrivare senza complicazioni.</p>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
-          <a href="https://btcmap.org/map#13/23.1136/-82.3666" target="_blank" rel="noopener" class="btcmap-link">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span data-i18n="btcmap.link1">Vedi su BTCMap</span>
-          </a>
-          <a href="https://maps.google.com/?q=Reparto+Aldabo,+Boyeros,+La+Habana,+Cuba" target="_blank" rel="noopener" class="btcmap-link" style="border-color:rgba(66,133,244,0.4); color:#4285F4;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 00-8 8c0 5.25 8 14 8 14s8-8.75 8-14a8 8 0 00-8-8z"/></svg>
-            <span data-i18n="btcmap.link2">Vedi su Google Maps</span>
-          </a>
-        </div>
-      </div>
-      <div class="btcmap-right" style="display:flex; flex-direction:row; width:520px;">
-        <div style="flex:1; position:relative; overflow:hidden; border-right:1px solid rgba(247,147,26,0.2);">
-          <div style="position:absolute; top:6px; left:8px; z-index:2; font-family:'Barlow Condensed', 'Heebo', 'Cairo', 'Roboto Condensed', sans-serif; font-size:9px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; background:rgba(8,8,6,0.75); color:var(--accent); padding:3px 8px;">BTCMap</div>
-          <iframe
-            src="https://btcmap.org/map#13/23.1136/-82.3666"
-            title="BTCMap La Habana"
-            loading="lazy"
-            style="width:100%; height:100%; border:none; filter:invert(1) hue-rotate(180deg) saturate(0.6) brightness(0.85);"
-            sandbox="allow-scripts allow-same-origin">
-          </iframe>
-        </div>
-        <div style="flex:1; position:relative; overflow:hidden;">
-          <div style="position:absolute; top:6px; left:8px; z-index:2; font-family:'Barlow Condensed', 'Heebo', 'Cairo', 'Roboto Condensed', sans-serif; font-size:9px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; background:rgba(8,8,6,0.75); color:#4285F4; padding:3px 8px;">Google Maps</div>
-          <iframe
-            src="https://maps.google.com/maps?q=Reparto+Aldabo,+Boyeros,+La+Habana,+Cuba&z=14&output=embed"
-            title="Bitride en Google Maps"
-            loading="lazy"
-            style="width:100%; height:100%; border:none; filter:invert(1) hue-rotate(180deg) saturate(0.5) brightness(0.82);"
-            allowfullscreen>
-          </iframe>
-        </div>
-      </div>
-    </div>
-
   </div>
 </section>
 
@@ -2203,149 +2170,42 @@
   </div>
 </section>
 
-<!-- ═══ REVIEWS ════════════════════════════ -->
-<!-- OCULTO temporalmente: reactivar (quitar style="display:none" y restaurar los enlaces #reviews en nav y footer) cuando haya reseñas reales. -->
-<section id="reviews" style="display:none">
+<!-- ═══ REVIEWS + UBICACIÓN ═══════════════ -->
+<!-- Las reseñas se pintan desde REVIEWS (JS). Copiar SOLO reseñas reales de clientes desde Google Maps; si la lista está vacía, no se muestran tarjetas. -->
+<section id="reviews">
   <div class="wrap">
     <div class="reviews-header">
       <div class="rev">
         <div class="eyebrow" data-i18n="reviews.eyebrow">Cosa dicono i nostri viaggiatori</div>
         <h2 class="sec-title" data-i18n-html="reviews.title">Recensioni dei<br>nostri clienti</h2>
       </div>
-      <div class="reviews-score rev">
-        <div class="score-num">5.0</div>
-        <div class="score-meta">
-          <div class="score-stars">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          </div>
-          <div class="score-label" data-i18n="reviews.based">Basato su recensioni verificate</div>
-        </div>
+      <div class="rev">
+        <a href="https://search.google.com/local/writereview?placeid=ChIJGYAXEgB7zYgR3H0rMR9z7O4" target="_blank" rel="noopener" class="btn-solid" data-i18n="reviews.write">Lascia una recensione su Google</a>
       </div>
     </div>
 
-    <div class="reviews-carousel">
-
-      <div class="review-card rev d1">
-        <div class="review-stars">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        </div>
-        <p class="review-text">La experiencia más auténtica que he tenido en Cuba. La Hurricane es potente y confiable, recorrimos el Malecón al atardecer y fue mágico. El servicio es de primera.</p>
-        <div class="review-author">
-          <div class="review-avatar">MR</div>
-          <div>
-            <div class="review-name">Marco Rossi</div>
-            <div class="review-origin">Italia · Enero 2026</div>
-          </div>
-          <div class="review-platform">Google</div>
-        </div>
+    <div class="btcmap-band rev" id="ubicacion">
+      <div class="btcmap-left">
+        <div class="btcmap-eyebrow" data-i18n="btcmap.eyebrow">Dove trovarci</div>
+        <h2 class="btcmap-title" data-i18n="btcmap.title">Ci trovi su Google Maps</h2>
+        <p class="btcmap-desc" data-i18n="btcmap.desc">Cercaci come Bitride su Google Maps: posizione, indicazioni e recensioni di chi ha già viaggiato con noi. Hai viaggiato con Bitride? Lasciaci una recensione.</p>
+        <a href="https://maps.google.com/?cid=17216262053336677852" target="_blank" rel="noopener" class="btcmap-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 00-8 8c0 5.25 8 14 8 14s8-8.75 8-14a8 8 0 00-8-8z"/></svg>
+          <span data-i18n="btcmap.link2">Vedi su Google Maps</span>
+        </a>
       </div>
+      <a class="btcmap-right" href="https://maps.google.com/?cid=17216262053336677852" target="_blank" rel="noopener" aria-label="Vedi su Google Maps" data-i18n-aria="btcmap.link2">
+        <iframe
+          src="https://maps.google.com/maps?cid=17216262053336677852&z=15&output=embed"
+          title="Bitride en Google Maps"
+          loading="lazy"
+          tabindex="-1"></iframe>
+      </a>
+    </div>
 
-      <div class="review-card rev d1">
-        <div class="review-stars">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        </div>
-        <p class="review-text">Paid with Lightning in seconds, so smooth. The bike was in perfect condition and the guided tour to Viñales was absolutely breathtaking. Would 100% do it again.</p>
-        <div class="review-author">
-          <div class="review-avatar">SJ</div>
-          <div>
-            <div class="review-name">Sarah Johnson</div>
-            <div class="review-origin">USA · Febrero 2026</div>
-          </div>
-          <div class="review-platform">TripAdvisor</div>
-        </div>
-      </div>
-
-      <div class="review-card rev d2">
-        <div class="review-stars">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        </div>
-        <p class="review-text">Service impeccable. La moto était en parfait état, le casque inclus, et le processus de réservation via WhatsApp super simple. J'ai même payé en Bitcoin, génial.</p>
-        <div class="review-author">
-          <div class="review-avatar">PD</div>
-          <div>
-            <div class="review-name">Pierre Dubois</div>
-            <div class="review-origin">Francia · Marzo 2026</div>
-          </div>
-          <div class="review-platform">Google</div>
-        </div>
-      </div>
-
-      <div class="review-card rev d2">
-        <div class="review-stars">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        </div>
-        <p class="review-text">Hicimos el tour a Trinidad en dos días y fue lo mejor del viaje. Noel conoce cada curva del camino. La moto nunca dio problemas. Depósito devuelto al instante.</p>
-        <div class="review-author">
-          <div class="review-avatar">CM</div>
-          <div>
-            <div class="review-name">Carlos Méndez</div>
-            <div class="review-origin">Argentina · Abril 2026</div>
-          </div>
-          <div class="review-platform">TripAdvisor</div>
-        </div>
-      </div>
-
-      <div class="review-card rev d3">
-        <div class="review-stars">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        </div>
-        <p class="review-text">Fantastic experience. Easy booking on WhatsApp, honest pricing, great bike. Rode to Playas del Este on a sunny morning, Cuba from the saddle is something else entirely.</p>
-        <div class="review-author">
-          <div class="review-avatar">TW</div>
-          <div>
-            <div class="review-name">Thomas Weber</div>
-            <div class="review-origin">Alemania · Abril 2026</div>
-          </div>
-          <div class="review-platform">Google</div>
-        </div>
-      </div>
-
-      <div class="review-card rev d3">
-        <div class="review-stars">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        </div>
-        <p class="review-text">Najlepsza decyzja wakacyjna. Motocykl był w świetnym stanie, kask w zestawie, a płatność Bitcoinem to było coś nowego. Noel był bardzo pomocny i profesjonalny.</p>
-        <div class="review-author">
-          <div class="review-avatar">LK</div>
-          <div>
-            <div class="review-name">Lena Kowalski</div>
-            <div class="review-origin">Polonia · Mayo 2026</div>
-          </div>
-          <div class="review-platform">TripAdvisor</div>
-        </div>
-      </div>
-
-    </div><!-- end reviews-carousel -->
-    <div class="reviews-more rev">
-      <a href="https://www.google.com/search?q=Bitride+Cuba" target="_blank" rel="noopener" data-i18n="reviews.more">Vedi tutte le recensioni su Google →</a>
+    <div class="reviews-carousel" id="reviews-list" hidden></div>
+    <div class="reviews-more rev" id="reviews-more" hidden>
+      <a href="https://search.google.com/local/reviews?placeid=ChIJGYAXEgB7zYgR3H0rMR9z7O4" target="_blank" rel="noopener" data-i18n="reviews.more">Vedi tutte le recensioni su Google →</a>
     </div>
   </div>
 </section>
@@ -2459,6 +2319,10 @@
   </a>
   <span class="footer-copy">© 2026 Bitride · La Habana, Cuba · <a href="https://wa.me/5355003336" target="_blank" rel="noopener" class="footer-support"><span data-i18n="footer.support">Supporto WhatsApp</span> +53 55 00 33 36</a></span>
   <div class="footer-social">
+    <!-- Google Maps -->
+    <a href="https://maps.google.com/?cid=17216262053336677852" target="_blank" rel="noopener" aria-label="Google Maps" title="Google Maps">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+    </a>
     <!-- Instagram -->
     <a href="https://instagram.com/bitridego" target="_blank" rel="noopener" aria-label="Instagram">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
@@ -2576,11 +2440,11 @@ const TRANSLATIONS = {
     'btc1.name':'Paga como prefieras','btc1.body':'Efectivo, Bitcoin u otras criptomonedas. Como te resulte más fácil, sin complicaciones.',
     'btc2.name':'Sin bancos de por medio','btc2.body':'Cero formularios, cero intermediarios. Tu energía va a la aventura, no al papeleo.',
     'btc3.name':'Tu reserva, asegurada','btc3.body':'Una vez confirmada, es tuya. Sin bloqueos ni complicaciones: reservas y a rodar.',
-    'btcmap.eyebrow':'Dónde encontrarnos','btcmap.title':'Verificados en BTCMap y Google',
-    'btcmap.desc':'Somos un negocio Bitcoin verificado en BTCMap, el directorio global de negocios que aceptan BTC. También nos encuentras en Google Maps para llegar sin complicaciones.',
-    'btcmap.link1':'Ver en BTCMap','btcmap.link2':'Ver en Google Maps','btcmap.overlay':'Ver en BTCMap →',
+    'btcmap.eyebrow':'Dónde encontrarnos','btcmap.title':'Estamos en Google Maps',
+    'btcmap.desc':'Búscanos como Bitride en Google Maps: ubicación, cómo llegar y opiniones de quienes ya rodaron con nosotros. Y si rodaste con Bitride, déjanos tu reseña.',
+    'btcmap.link1':'Ver en BTCMap','btcmap.link2':'Ver en Google Maps','btcmap.overlay':'Abrir en Google Maps →',
     'reviews.eyebrow':'Lo que dicen nuestros viajeros','reviews.title':'Reseñas de<br>nuestros clientes',
-    'reviews.based':'Basado en reseñas verificadas','reviews.more':'Ver todas las reseñas en Google →',
+    'reviews.based':'Basado en reseñas verificadas','reviews.more':'Ver todas las reseñas en Google →','reviews.write':'Deja tu reseña en Google',
     'rrss.eyebrow':'Síguenos','rrss.title':'Nuestras<br>redes',
     'rrss.desc':'Síguenos y sé parte de la comunidad Bitride. Rutas, aventuras y la vida en dos ruedas desde La Habana.',
     'rrss.follow':'Seguir →','rrss.write':'Escribir →',
@@ -2689,11 +2553,11 @@ const TRANSLATIONS = {
     'btc1.name':'Pay however you like','btc1.body':'Cash, Bitcoin or other cryptocurrencies. Whatever is easiest for you, no complications.',
     'btc2.name':'No banks in the middle','btc2.body':'Zero forms, zero middlemen. Your energy goes to the adventure, not the paperwork.',
     'btc3.name':'Your booking, secured','btc3.body':'Once confirmed, it\'s yours. No blocks or hassle: book and ride.',
-    'btcmap.eyebrow':'Where to find us','btcmap.title':'Verified on BTCMap and Google',
-    'btcmap.desc':'We are a Bitcoin-verified business on BTCMap, the global directory of BTC-accepting merchants. You can also find us on Google Maps for easy navigation.',
-    'btcmap.link1':'View on BTCMap','btcmap.link2':'View on Google Maps','btcmap.overlay':'View on BTCMap →',
+    'btcmap.eyebrow':'Where to find us','btcmap.title':'Find us on Google Maps',
+    'btcmap.desc':'Look us up as Bitride on Google Maps: location, directions and reviews from riders who\'ve already been out with us. If you rode with Bitride, leave us a review.',
+    'btcmap.link1':'View on BTCMap','btcmap.link2':'View on Google Maps','btcmap.overlay':'Open in Google Maps →',
     'reviews.eyebrow':'What our travelers say','reviews.title':'Reviews from<br>our clients',
-    'reviews.based':'Based on verified reviews','reviews.more':'See all reviews on Google →',
+    'reviews.based':'Based on verified reviews','reviews.more':'See all reviews on Google →','reviews.write':'Leave us a Google review',
     'rrss.eyebrow':'Follow us','rrss.title':'Our<br>networks',
     'rrss.desc':'Follow us and join the Bitride community. Routes, adventures and life on two wheels from Havana.',
     'rrss.follow':'Follow →','rrss.write':'Write →',
@@ -2802,11 +2666,11 @@ const TRANSLATIONS = {
     'btc1.name':'Payez comme vous voulez','btc1.body':'Espèces, Bitcoin ou autres cryptomonnaies. Ce qui vous arrange le mieux, sans complications.',
     'btc2.name':'Sans banques au milieu','btc2.body':'Zéro formulaire, zéro intermédiaire. Votre énergie va à l\'aventure, pas à la paperasse.',
     'btc3.name':'Votre réservation, assurée','btc3.body':'Une fois confirmée, elle est à vous. Sans blocages ni tracas : réservez et roulez.',
-    'btcmap.eyebrow':'Où nous trouver','btcmap.title':'Vérifiés sur BTCMap et Google',
-    'btcmap.desc':'Nous sommes un commerce Bitcoin vérifié sur BTCMap, le répertoire mondial des entreprises acceptant BTC. Vous pouvez aussi nous trouver sur Google Maps.',
-    'btcmap.link1':'Voir sur BTCMap','btcmap.link2':'Voir sur Google Maps','btcmap.overlay':'Voir sur BTCMap →',
+    'btcmap.eyebrow':'Où nous trouver','btcmap.title':'Retrouvez-nous sur Google Maps',
+    'btcmap.desc':'Cherchez Bitride sur Google Maps : emplacement, itinéraire et avis de ceux qui ont déjà roulé avec nous. Vous avez roulé avec Bitride ? Laissez-nous un avis.',
+    'btcmap.link1':'Voir sur BTCMap','btcmap.link2':'Voir sur Google Maps','btcmap.overlay':'Ouvrir dans Google Maps →',
     'reviews.eyebrow':'Ce que disent nos voyageurs','reviews.title':'Avis de<br>nos clients',
-    'reviews.based':'Basé sur des avis vérifiés','reviews.more':'Voir tous les avis sur Google →',
+    'reviews.based':'Basé sur des avis vérifiés','reviews.more':'Voir tous les avis sur Google →','reviews.write':'Laissez un avis sur Google',
     'rrss.eyebrow':'Suivez-nous','rrss.title':'Nos<br>réseaux',
     'rrss.desc':'Suivez-nous et rejoignez la communauté Bitride. Itinéraires, aventures et la vie sur deux roues depuis La Havane.',
     'rrss.follow':'Suivre →','rrss.write':'Écrire →',
@@ -2915,11 +2779,11 @@ const TRANSLATIONS = {
     'btc1.name':'Zahle, wie du willst','btc1.body':'Bargeld, Bitcoin oder andere Kryptowährungen. Wie es für dich am einfachsten ist, unkompliziert.',
     'btc2.name':'Keine Banken dazwischen','btc2.body':'Null Formulare, null Mittelsmänner. Deine Energie gilt dem Abenteuer, nicht dem Papierkram.',
     'btc3.name':'Deine Buchung, gesichert','btc3.body':'Einmal bestätigt, gehört sie dir. Keine Sperren, kein Aufwand: buchen und losfahren.',
-    'btcmap.eyebrow':'Wo wir zu finden sind','btcmap.title':'Verifiziert auf BTCMap und Google',
-    'btcmap.desc':'Wir sind ein Bitcoin-verifiziertes Unternehmen auf BTCMap, dem globalen Verzeichnis BTC-akzeptierender Händler. Du findest uns auch auf Google Maps für eine einfache Anfahrt.',
-    'btcmap.link1':'Auf BTCMap ansehen','btcmap.link2':'Auf Google Maps ansehen','btcmap.overlay':'Auf BTCMap ansehen →',
+    'btcmap.eyebrow':'Wo wir zu finden sind','btcmap.title':'Du findest uns auf Google Maps',
+    'btcmap.desc':'Such nach Bitride auf Google Maps: Standort, Route und Bewertungen von allen, die schon mit uns gefahren sind. Du bist mit Bitride gefahren? Hinterlass uns eine Bewertung.',
+    'btcmap.link1':'Auf BTCMap ansehen','btcmap.link2':'Auf Google Maps ansehen','btcmap.overlay':'In Google Maps öffnen →',
     'reviews.eyebrow':'Was unsere Reisenden sagen','reviews.title':'Bewertungen<br>unserer Kunden',
-    'reviews.based':'Basierend auf verifizierten Bewertungen','reviews.more':'Alle Bewertungen auf Google →',
+    'reviews.based':'Basierend auf verifizierten Bewertungen','reviews.more':'Alle Bewertungen auf Google →','reviews.write':'Bewerte uns auf Google',
     'rrss.eyebrow':'Folge uns','rrss.title':'Unsere<br>Netzwerke',
     'rrss.desc':'Folge uns und werde Teil der Bitride-Community. Routen, Abenteuer und das Leben auf zwei Rädern aus Havanna.',
     'rrss.follow':'Folgen →','rrss.write':'Schreiben →',
@@ -3028,11 +2892,11 @@ const TRANSLATIONS = {
     'btc1.name':'Paga come preferisci','btc1.body':'Contanti, Bitcoin o altre criptovalute. Come ti è più comodo, senza complicazioni.',
     'btc2.name':'Senza banche di mezzo','btc2.body':'Zero moduli, zero intermediari. La tua energia va all\'avventura, non alla burocrazia.',
     'btc3.name':'La tua prenotazione, assicurata','btc3.body':'Una volta confermata, è tua. Senza blocchi né complicazioni: prenoti e parti.',
-    'btcmap.eyebrow':'Dove trovarci','btcmap.title':'Verificati su BTCMap e Google',
-    'btcmap.desc':'Siamo un\'attività Bitcoin verificata su BTCMap, la directory globale delle attività che accettano BTC. Ci trovi anche su Google Maps per arrivare senza complicazioni.',
-    'btcmap.link1':'Vedi su BTCMap','btcmap.link2':'Vedi su Google Maps','btcmap.overlay':'Vedi su BTCMap →',
+    'btcmap.eyebrow':'Dove trovarci','btcmap.title':'Ci trovi su Google Maps',
+    'btcmap.desc':'Cercaci come Bitride su Google Maps: posizione, indicazioni e recensioni di chi ha già viaggiato con noi. Hai viaggiato con Bitride? Lasciaci una recensione.',
+    'btcmap.link1':'Vedi su BTCMap','btcmap.link2':'Vedi su Google Maps','btcmap.overlay':'Apri in Google Maps →',
     'reviews.eyebrow':'Cosa dicono i nostri viaggiatori','reviews.title':'Recensioni dei<br>nostri clienti',
-    'reviews.based':'Basato su recensioni verificate','reviews.more':'Vedi tutte le recensioni su Google →',
+    'reviews.based':'Basato su recensioni verificate','reviews.more':'Vedi tutte le recensioni su Google →','reviews.write':'Lascia una recensione su Google',
     'rrss.eyebrow':'Seguici','rrss.title':'I nostri<br>social',
     'rrss.desc':'Seguici e fai parte della comunità Bitride. Percorsi, avventure e la vita su due ruote dall\'Avana.',
     'rrss.follow':'Segui →','rrss.write':'Scrivi →',
@@ -3212,15 +3076,15 @@ const TRANSLATIONS = {
     'btc3.name':'ההזמנה שלכם מובטחת',
     'btc3.body':'ברגע שאושרה, היא שלכם. בלי חסימות ובלי סיבוכים: מזמינים ויוצאים לדרך.',
     'btcmap.eyebrow':'איפה למצוא אותנו',
-    'btcmap.title':'מאומתים ב־BTCMap ובגוגל',
-    'btcmap.desc':'אנחנו עסק ביטקוין מאומת ב־BTCMap, המדריך העולמי לעסקים שמקבלים BTC. אפשר למצוא אותנו גם בגוגל מפות כדי להגיע בקלות.',
+    'btcmap.title':'אנחנו בגוגל מפות',
+    'btcmap.desc':'חפשו אותנו כ־Bitride בגוגל מפות: מיקום, הוראות הגעה וביקורות של מי שכבר רכב איתנו. רכבתם עם Bitride? נשמח לביקורת שלכם.',
     'btcmap.link1':'לצפייה ב־BTCMap',
     'btcmap.link2':'לצפייה בגוגל מפות',
-    'btcmap.overlay':'לצפייה ב־BTCMap ←',
+    'btcmap.overlay':'לפתיחה בגוגל מפות ←',
     'reviews.eyebrow':'מה המטיילים שלנו אומרים',
     'reviews.title':'ביקורות<br>של הלקוחות שלנו',
     'reviews.based':'מבוסס על ביקורות מאומתות',
-    'reviews.more':'לכל הביקורות בגוגל ←',
+    'reviews.more':'לכל הביקורות בגוגל ←','reviews.write':'כתבו לנו ביקורת בגוגל',
     'rrss.eyebrow':'עקבו אחרינו',
     'rrss.title':'הרשתות<br>שלנו',
     'rrss.desc':'עקבו אחרינו והצטרפו לקהילת Bitride. מסלולים, הרפתקאות והחיים על שני גלגלים מהוואנה.',
@@ -3365,11 +3229,11 @@ const TRANSLATIONS = {
     'btc1.name':'ادفع كما تفضّل','btc1.body':'نقدًا أو بالبيتكوين أو بعملات مشفرة أخرى. بالطريقة الأسهل لك، دون تعقيد.',
     'btc2.name':'بلا بنوك في المنتصف','btc2.body':'لا استمارات ولا وسطاء. طاقتك للمغامرة، لا للأوراق.',
     'btc3.name':'حجزك مضمون','btc3.body':'بمجرد تأكيده يصبح لك. بلا تجميد ولا تعقيدات: احجز وانطلق.',
-    'btcmap.eyebrow':'أين تجدنا','btcmap.title':'موثّقون على BTCMap وGoogle',
-    'btcmap.desc':'نحن نشاط تجاري موثّق على BTCMap، الدليل العالمي للأنشطة التي تقبل البيتكوين. ستجدنا أيضًا على خرائط Google للوصول إلينا بسهولة.',
-    'btcmap.link1':'عرض على BTCMap','btcmap.link2':'عرض على خرائط Google','btcmap.overlay':'عرض على BTCMap ←',
+    'btcmap.eyebrow':'أين تجدنا','btcmap.title':'تجدنا على خرائط Google',
+    'btcmap.desc':'ابحث عن Bitride على خرائط Google: الموقع والاتجاهات وتقييمات من انطلقوا معنا من قبل. هل جرّبت Bitride؟ اترك لنا تقييمك.',
+    'btcmap.link1':'عرض على BTCMap','btcmap.link2':'عرض على خرائط Google','btcmap.overlay':'افتح في خرائط Google ←',
     'reviews.eyebrow':'ماذا يقول مسافرونا','reviews.title':'آراء<br>عملائنا',
-    'reviews.based':'استنادًا إلى تقييمات موثّقة','reviews.more':'شاهد كل التقييمات على Google ←',
+    'reviews.based':'استنادًا إلى تقييمات موثّقة','reviews.more':'شاهد كل التقييمات على Google ←','reviews.write':'اكتب تقييمك على Google',
     'rrss.eyebrow':'تابعنا','rrss.title':'حساباتنا<br>على التواصل',
     'rrss.desc':'تابعنا وكن جزءًا من مجتمع Bitride. طرق ومغامرات والحياة على عجلتين من هافانا.',
     'rrss.follow':'تابِع ←','rrss.write':'راسلنا ←',
@@ -3479,11 +3343,11 @@ const TRANSLATIONS = {
     'btc1.name':'Платите как удобно','btc1.body':'Банковская карта не нужна: наличные, биткоин или другая криптовалюта. Как вам проще, без сложностей.',
     'btc2.name':'Без банков','btc2.body':'Ни анкет, ни посредников. Ваша энергия уходит на приключения, а не на бумаги.',
     'btc3.name':'Бронь гарантирована','btc3.body':'После подтверждения она ваша. Без блокировок и сложностей: забронировали — и поехали.',
-    'btcmap.eyebrow':'Где нас найти','btcmap.title':'Подтверждены на BTCMap и Google',
-    'btcmap.desc':'Мы проверенный биткоин-бизнес на BTCMap — мировом каталоге компаний, принимающих BTC. Нас также можно найти на Google Картах, чтобы легко добраться.',
-    'btcmap.link1':'Смотреть на BTCMap','btcmap.link2':'Смотреть на Google Картах','btcmap.overlay':'Смотреть на BTCMap →',
+    'btcmap.eyebrow':'Где нас найти','btcmap.title':'Мы на Google Картах',
+    'btcmap.desc':'Найдите Bitride на Google Картах: адрес, маршрут и отзывы тех, кто уже катался с нами. Катались с Bitride? Оставьте нам отзыв.',
+    'btcmap.link1':'Смотреть на BTCMap','btcmap.link2':'Смотреть на Google Картах','btcmap.overlay':'Открыть в Google Картах →',
     'reviews.eyebrow':'Что говорят наши путешественники','reviews.title':'Отзывы<br>наших клиентов',
-    'reviews.based':'На основе проверенных отзывов','reviews.more':'Все отзывы в Google →',
+    'reviews.based':'На основе проверенных отзывов','reviews.more':'Все отзывы в Google →','reviews.write':'Оставить отзыв в Google',
     'rrss.eyebrow':'Подписывайтесь','rrss.title':'Мы в<br>соцсетях',
     'rrss.desc':'Подписывайтесь и станьте частью сообщества Bitride. Маршруты, приключения и жизнь на двух колёсах из Гаваны.',
     'rrss.follow':'Подписаться →','rrss.write':'Написать →',
@@ -3556,6 +3420,33 @@ function applyLang() {
   updateAllPlans();
   renderSalidas();
 }
+
+// ── RESEÑAS (Google Maps) ──────────────────
+// Solo reseñas REALES de clientes, copiadas tal cual de la ficha de Google Maps (en su idioma original).
+// { name:'Nombre', origin:'País · Mes Año', text:'…', stars:5 }
+const REVIEWS = [];
+(function renderReviews(){
+  const list = document.getElementById('reviews-list');
+  if (!list || !REVIEWS.length) return;
+  const star = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const ini = n => n.split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
+  list.innerHTML = REVIEWS.map(r => `
+    <div class="review-card">
+      <div class="review-stars">${star.repeat(r.stars || 5)}</div>
+      <p class="review-text">${esc(r.text)}</p>
+      <div class="review-author">
+        <div class="review-avatar">${esc(ini(r.name))}</div>
+        <div>
+          <div class="review-name">${esc(r.name)}</div>
+          ${r.origin ? `<div class="review-origin">${esc(r.origin)}</div>` : ''}
+        </div>
+        <div class="review-platform">Google</div>
+      </div>
+    </div>`).join('');
+  list.hidden = false;
+  document.getElementById('reviews-more').hidden = false;
+})();
 
 function setLang(lang) {
   currentLang = lang;
